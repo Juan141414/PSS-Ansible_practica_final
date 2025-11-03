@@ -1,0 +1,25 @@
+---
+- name: Crear usuarios en los servidores
+  hosts: servidores
+  become: true
+  vars:
+    packages:
+      - memcached
+      - mariadb-server
+
+  tasks:
+    - name: Crear usuario carlos
+      ansible.builtin.user:
+        name: carlos
+        state: present
+
+    - name: Crear usuario marta
+      ansible.builtin.user:
+        name: marta
+        state: present
+
+    - name: Instalar redis si el total de swap es mayor a 20MB
+      ansible.builtin.package:
+        name: redis
+        state: present
+      when: ansible_swaptotal_mb > 20 

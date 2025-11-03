@@ -1,0 +1,61 @@
+---
+- name: Despliegue del entorno de desarrollo
+  hosts: servidores
+  become: true
+  vars: 
+    vhost_path: /etc/httpd/conf.d/vhost.conf
+
+  tasks:
+    - name: Instalar el paquete httpd
+      ansible.builtin.yum:
+        name: httpd
+        state: present
+
+    - name: Iniciar y habilitar el servicio httpd
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: true
+
+    - name: Desplegar el template del vhost
+      ansible.builtin.template:
+        src: templates/vhost.conf.j2
+        dest: "{{ vhost_path }}"
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart httpd
+
+    - name: Crear el directorio del sitio según el hostname
+      ansible.builtin.file:
+        path: "/var/www/vhosts/{{ ansible_hostname }}"
+        state: directory
+        owner: apache
+        group: apache
+        mode: '0755'
+
+    - name: Copiar el fichero index.html al directorio del sitio
+      ansible.builtin.copy:
+        src: files/index.html
+        dest: "/var/www/vhosts/{{ ansible_hostname }}/index.html"
+        owner: apache
+        group: apache
+        mode: '0644'
+
+    - name: Permitir servicio http (puerto 80) y https (puerto 443) en el firewall
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        permanent: true
+        state: enabled
+        immediate: true
+      loop:
+        - http
+        - https
+
+  handlers:
+
+    - name: Restart httpd
+      ansible.builtin.service:
+        name: httpd
+        state: restarted
+        

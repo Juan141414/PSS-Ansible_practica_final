@@ -1,0 +1,17 @@
+{
+    "accept_ranges": "bytes",
+    "changed": false,
+    "connection": "close",
+    "content_length": "2713881",
+    "content_type": "text/html; charset=UTF-8",
+    "date": "Mon, 03 Nov 2025 10:51:59 GMT",
+    "elapsed": 0,
+    "etag": "\"296919-61a185ec88200\"",
+    "failed": true,
+    "last_modified": "Tue, 04 Jun 2024 22:57:12 GMT",
+    "msg": "Status code was 403 and not [200]: HTTP Error 403: Forbidden",
+    "redirected": false,
+    "server": "Apache/2.4.62 (CentOS Stream)",
+    "status": 403,
+    "url": "http://vagrant1"
+}

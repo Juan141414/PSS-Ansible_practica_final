@@ -1,0 +1,21 @@
+---
+- name: Test web content
+  hosts: localhost
+  become: true
+  tasks:
+
+    - name: Retrieve web content and write to error log on failure
+      block:
+        - name: Retrieve web content
+          ansible.builtin.uri:
+            url: http://vagrant1
+          register: content
+
+      rescue:
+        - name: Write to error file
+          ansible.builtin.copy:
+            dest: /home/vagrant/PSS-Ansible_practica_final/practica_final_2/error.log
+            content: "{{ content | default({'msg': 'No content retrieved'}) | to_nice_json }}"
+            mode: '0644'
+
+

@@ -1,0 +1,23 @@
+- name: Verify the carlos user was created
+  hosts: servidores
+  become: true
+  gather_facts: false
+
+  tasks:
+
+    - name: Verify the carlos user exists
+      ansible.builtin.command: id carlos
+      register: carlos_check
+      ignore_errors: true
+
+    - name: Carlos was created
+      ansible.builtin.debug:
+        msg: "Carlos was created"
+      when: carlos_check.rc == 0
+
+    - name: Output carlos user status to file
+      ansible.builtin.lineinfile:
+        path: /home/vagrant/practica_final_1/verify.txt
+        line: "Carlos was created"
+        create: true
+      when: carlos_check.rc == 0
